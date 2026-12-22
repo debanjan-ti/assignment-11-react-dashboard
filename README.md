@@ -2,9 +2,9 @@
 
 An order management analytics dashboard (*CommercePulse*) built with **Material UI** and **Recharts**, displaying INR (`₹`) metrics, interactive charts, colored order status badges, and live multi-criteria filters.
 
-## Links
-- **Planned Repository:** https://github.com/debanjan-ti/assignment-11-react-dashboard
-- **Planned Deployment:** https://debanjan-ti.github.io/assignment-11-react-dashboard/
+## Live Demo
+- **Deployment:** https://debanjan-ti.github.io/assignment-11-react-dashboard/
+- **Repository:** https://github.com/debanjan-ti/assignment-11-react-dashboard
 
 ## Features
 - **KPI Widgets**: Revenue (`₹`), Sales (units), Orders (with completion %), and unique Customers
