@@ -20,7 +20,7 @@ function KpiCard({ title, value, subtitle, icon, color }) {
             gap: 1.5,
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="caption"
               color="text.secondary"

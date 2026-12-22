@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Box,
   Card,
@@ -12,13 +12,20 @@ import {
   TablePagination,
   TableRow,
   Typography,
+  useTheme,
 } from '@mui/material';
-import { STATUS_COLORS } from '../data/orders.js';
+import { STATUS_COLORS, STATUS_TEXT_COLORS } from '../data/orders.js';
 import { formatDisplayDate, formatINR } from '../utils/formatters.js';
 
 function RecentOrdersTable({ orders }) {
+  const theme = useTheme();
+  const mode = theme.palette.mode === 'dark' ? 'dark' : 'light';
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(8);
+
+  useEffect(() => {
+    setPage(0);
+  }, [orders]);
 
   const maxPage = Math.max(0, Math.ceil(orders.length / rowsPerPage) - 1);
   const safePage = Math.min(page, maxPage);
@@ -82,7 +89,9 @@ function RecentOrdersTable({ orders }) {
                 </TableRow>
               ) : (
                 visibleOrders.map((order) => {
-                  const statusColor = STATUS_COLORS[order.status] || '#64748b';
+                  const baseColor = STATUS_COLORS[order.status] || '#64748b';
+                  const textColor =
+                    STATUS_TEXT_COLORS[mode]?.[order.status] || baseColor;
                   return (
                     <TableRow key={order.id} hover>
                       <TableCell
@@ -100,7 +109,9 @@ function RecentOrdersTable({ orders }) {
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         {order.customer}
                       </TableCell>
-                      <TableCell>{order.product}</TableCell>
+                      <TableCell sx={{ minWidth: 160, whiteSpace: 'nowrap' }}>
+                        {order.product}
+                      </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         <Chip
                           label={order.category}
@@ -127,9 +138,9 @@ function RecentOrdersTable({ orders }) {
                           sx={{
                             fontWeight: 600,
                             fontSize: '0.74rem',
-                            bgcolor: `${statusColor}1f`,
-                            color: statusColor,
-                            border: `1px solid ${statusColor}55`,
+                            bgcolor: `${baseColor}1f`,
+                            color: textColor,
+                            border: `1px solid ${baseColor}66`,
                           }}
                         />
                       </TableCell>
@@ -151,6 +162,17 @@ function RecentOrdersTable({ orders }) {
           onRowsPerPageChange={(event) => {
             setRowsPerPage(parseInt(event.target.value, 10));
             setPage(0);
+          }}
+          sx={{
+            '.MuiTablePagination-toolbar': {
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
+              px: 0,
+              gap: 0.5,
+            },
+            '.MuiTablePagination-spacer': {
+              display: { xs: 'none', sm: 'block' },
+            },
           }}
         />
       </CardContent>

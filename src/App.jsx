@@ -46,7 +46,7 @@ const THEME_KEY = 'commercepulse_theme';
 function App() {
   const [mode, setMode] = useState(() => {
     try {
-      return localStorage.getItem(THEME_KEY) || 'light';
+      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
     } catch {
       return 'light';
     }
@@ -109,7 +109,10 @@ function App() {
     setStatusFilter('All');
   };
 
+  const isInvalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
+
   const filteredOrders = useMemo(() => {
+    if (isInvalidDateRange) return [];
     return ALL_ORDERS.filter((order) => {
       if (fromDate && order.date < fromDate) return false;
       if (toDate && order.date > toDate) return false;
@@ -121,7 +124,7 @@ function App() {
       }
       return true;
     }).sort((a, b) => b.date.localeCompare(a.date));
-  }, [fromDate, toDate, categoryFilter, statusFilter]);
+  }, [fromDate, toDate, categoryFilter, statusFilter, isInvalidDateRange]);
 
   const metrics = useMemo(() => {
     const nonCancelled = filteredOrders.filter((o) => o.status !== 'Cancelled');
@@ -131,7 +134,7 @@ function App() {
     const completedOrders = filteredOrders.filter(
       (o) => o.status === 'Completed'
     ).length;
-    const customers = new Set(filteredOrders.map((o) => o.customer)).size;
+    const customers = new Set(nonCancelled.map((o) => o.customer)).size;
     const avgOrder =
       nonCancelled.length > 0 ? Math.round(revenue / nonCancelled.length) : 0;
     const completionPct =
@@ -157,7 +160,7 @@ function App() {
                 height: 38,
                 borderRadius: 2,
                 bgcolor: 'primary.main',
-                color: '#ffffff',
+                color: 'primary.contrastText',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -193,8 +196,8 @@ function App() {
               sx={{ border: 1, borderColor: 'divider', borderRadius: 2.5 }}
             >
               <CardContent sx={{ p: 2 }}>
-                <Grid container spacing={2} alignItems="center">
-                  <Grid size={{ xs: 12, sm: 6, md: 2.2 }}>
+                <Grid container spacing={2} alignItems="flex-start">
+                  <Grid size={{ xs: 12, sm: 4, lg: 2.2 }}>
                     <FormControl fullWidth size="small">
                       <InputLabel id="preset-label">Date Range</InputLabel>
                       <Select
@@ -212,14 +215,19 @@ function App() {
                     </FormControl>
                   </Grid>
 
-                  <Grid size={{ xs: 6, sm: 3, md: 2 }}>
+                  <Grid size={{ xs: 12, sm: 4, lg: 2 }}>
                     <TextField
                       fullWidth
                       size="small"
                       type="date"
                       label="From"
                       value={fromDate}
-                      slotProps={{ inputLabel: { shrink: true } }}
+                      error={isInvalidDateRange}
+                      helperText={isInvalidDateRange ? 'Must be ≤ To date' : undefined}
+                      slotProps={{
+                        inputLabel: { shrink: true },
+                        htmlInput: { max: toDate || undefined },
+                      }}
                       onChange={(e) => {
                         setFromDate(e.target.value);
                         setDatePreset('custom');
@@ -227,14 +235,18 @@ function App() {
                     />
                   </Grid>
 
-                  <Grid size={{ xs: 6, sm: 3, md: 2 }}>
+                  <Grid size={{ xs: 12, sm: 4, lg: 2 }}>
                     <TextField
                       fullWidth
                       size="small"
                       type="date"
                       label="To"
                       value={toDate}
-                      slotProps={{ inputLabel: { shrink: true } }}
+                      error={isInvalidDateRange}
+                      slotProps={{
+                        inputLabel: { shrink: true },
+                        htmlInput: { min: fromDate || undefined },
+                      }}
                       onChange={(e) => {
                         setToDate(e.target.value);
                         setDatePreset('custom');
@@ -242,7 +254,7 @@ function App() {
                     />
                   </Grid>
 
-                  <Grid size={{ xs: 6, sm: 6, md: 2.2 }}>
+                  <Grid size={{ xs: 12, sm: 4, lg: 2.2 }}>
                     <FormControl fullWidth size="small">
                       <InputLabel id="category-label">Category</InputLabel>
                       <Select
@@ -261,7 +273,7 @@ function App() {
                     </FormControl>
                   </Grid>
 
-                  <Grid size={{ xs: 6, sm: 6, md: 2.1 }}>
+                  <Grid size={{ xs: 12, sm: 4, lg: 2.1 }}>
                     <FormControl fullWidth size="small">
                       <InputLabel id="status-label">Status</InputLabel>
                       <Select
@@ -280,7 +292,7 @@ function App() {
                     </FormControl>
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 1.5 }}>
+                  <Grid size={{ xs: 12, sm: 4, lg: 1.5 }}>
                     <Button
                       fullWidth
                       variant="outlined"
@@ -304,7 +316,7 @@ function App() {
                   value={formatINR(metrics.revenue)}
                   subtitle={`Avg. order ${formatINR(metrics.avgOrder)}`}
                   icon={<CurrencyRupeeIcon />}
-                  color="#3b5bdb"
+                  color={mode === 'dark' ? '#748ffc' : '#3b5bdb'}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
@@ -313,7 +325,7 @@ function App() {
                   value={metrics.sales.toLocaleString('en-IN')}
                   subtitle="Units sold (active orders)"
                   icon={<ShoppingBagOutlinedIcon />}
-                  color="#0d9488"
+                  color={mode === 'dark' ? '#2dd4bf' : '#0d9488'}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
@@ -322,16 +334,16 @@ function App() {
                   value={metrics.totalOrders.toLocaleString('en-IN')}
                   subtitle={`${metrics.completionPct}% completed`}
                   icon={<ReceiptLongOutlinedIcon />}
-                  color="#d97706"
+                  color={mode === 'dark' ? '#fbbf24' : '#d97706'}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                 <KpiCard
                   title="Customers"
                   value={metrics.customers.toLocaleString('en-IN')}
-                  subtitle="Unique buyers in range"
+                  subtitle="Active unique buyers"
                   icon={<PeopleOutlineIcon />}
-                  color="#7c3aed"
+                  color={mode === 'dark' ? '#a78bfa' : '#7c3aed'}
                 />
               </Grid>
             </Grid>

@@ -20,6 +20,22 @@ export const STATUS_COLORS = {
   Cancelled: '#dc2626',
 };
 
+// High-contrast chip text colors passing WCAG AA in both light & dark modes
+export const STATUS_TEXT_COLORS = {
+  light: {
+    Completed: '#15803d',
+    Processing: '#1d4ed8',
+    Pending: '#b45309',
+    Cancelled: '#b91c1c',
+  },
+  dark: {
+    Completed: '#4ade80',
+    Processing: '#60a5fa',
+    Pending: '#fbbf24',
+    Cancelled: '#f87171',
+  },
+};
+
 const CUSTOMERS = [
   'Aarav Sharma', 'Ananya Roy', 'Rohan Kulkarni', 'Priya Nair',
   'Vikram Das', 'Sneha Mukherjee', 'Karan Mehta', 'Ishita Banerjee',
